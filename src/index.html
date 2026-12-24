@@ -1,0 +1,196 @@
+<!doctype html>
+<!-- Vocal Reducer · GPL-3.0-only · generated from src/ using npm run build -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="在浏览器本地减弱立体声歌曲的居中人声，实时试听、保留低频，单首或批量导出 WAV 与 MP3。">
+  <title>人声减弱器 · Vocal Reducer</title>
+  <link rel="icon" href="data:,">
+  <style>@@STYLE@@</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="currentColor"/>
+        <path d="M9 17v6m5-11v16m6-21v26m6-19v12m5-9v6" fill="none" stroke="white" stroke-linecap="round" stroke-width="2.7"/>
+      </svg>
+      <h1>人声减弱器</h1>
+      <span class="english" lang="en">Vocal Reducer</span>
+    </div>
+    <span class="privacy">音频本地处理</span>
+  </header>
+  <p class="intro">减弱立体声歌曲中的居中人声，边听边调，再把练习用的伴奏导出。</p>
+
+  <noscript>请在启用 JavaScript 的浏览器中打开本页。</noscript>
+  <p class="warn" id="supportWarning" role="alert" hidden></p>
+  <section aria-labelledby="singleTitle">
+    <div class="section-head">
+      <h2 id="singleTitle">单曲处理</h2>
+      <button id="demo" class="link" type="button">试用合成示例</button>
+    </div>
+    <button id="drop" type="button" aria-describedby="formats">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <strong id="dropText">选择音频，或拖到这里</strong>
+      <small id="formats">支持 MP3、WAV 等格式，拖入多个文件可批量处理</small>
+    </button>
+    <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" hidden>
+    <p id="loadStatus" class="status" role="status"></p>
+    <div id="player" hidden>
+      <div id="fileInfo">
+        <strong id="fileName" dir="auto"></strong>
+        <small id="fileDetails"></small>
+      </div>
+      <p class="hint" id="trackOrigin" hidden></p>
+      <p class="warn" id="warn" role="status" hidden></p>
+      <div class="transport">
+        <button id="playBtn" type="button" class="solid" aria-label="播放">▶ 播放</button>
+        <div class="timeline">
+          <div class="waveform">
+            <canvas id="wave" aria-hidden="true"></canvas>
+            <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度">
+          </div>
+          <div class="times"><span id="cur">0:00</span><span id="total">0:00</span></div>
+        </div>
+        <button id="compare" type="button" aria-pressed="false" title="临时切换到原声，保留你的调节">对比原声</button>
+      </div>
+      <div class="lyrics-wrap" id="lyricBox" hidden><div id="lyrics"></div></div>
+      <div class="row lyric-controls">
+        <button id="lrcBtn" class="link" type="button">导入本地 LRC 歌词</button>
+        <input type="file" id="lrcInput" accept=".lrc,text/plain" hidden>
+        <button id="clearLrc" type="button" class="link" hidden>移除歌词</button>
+        <span id="lrcStatus" role="status"></span>
+      </div>
+      <fieldset id="singleSettings">
+        <legend class="sr-only">单曲参数</legend>
+        <div class="presets">
+          <button id="presetOff" type="button">最大减弱</button>
+          <button id="presetKaraoke" type="button">跟唱 20%</button>
+          <button id="presetOriginal" type="button">还原原声</button>
+        </div>
+        <div id="singleControls">@@SINGLE_CONTROLS@@</div>
+        <p class="hint">数值越小，中置声音越弱。低频保留设为 0 Hz 时，全频段一起减弱。</p>
+        @@SINGLE_FORMAT@@
+      </fieldset>
+      <div class="actions">
+        <button class="solid export" id="exportBtn" type="button">导出音频</button>
+        <button type="button" id="cancelSingle" hidden>取消</button>
+      </div>
+      <p class="status" id="exportStatus" role="status"></p>
+    </div>
+    <p class="tip">适合主唱居中的双声道录音。居中的乐器也会减弱，偏左、偏右的人声与混响可能保留。</p>
+  </section>
+
+  <section aria-labelledby="batchTitle">
+    <div class="section-head">
+      <h2 id="batchTitle">批量处理</h2>
+      <button id="clearBtn" type="button" class="link" hidden>清空列表</button>
+    </div>
+    <div class="row">
+      <button id="pickBtn" type="button">＋ 选择多个文件</button>
+      <span id="batchSummary" class="hint">按相同参数逐首处理，可以打包下载。</span>
+    </div>
+    <input id="batchInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" multiple hidden>
+    <div id="batchPanel" hidden>
+      <ol id="batchList"></ol>
+      <fieldset id="batchSettings">
+        <legend class="sr-only">批量参数</legend>
+        <div class="row between">
+          <strong>批量参数</strong>
+          <button id="copySettings" type="button" class="link">沿用单曲设置</button>
+        </div>
+        <div>@@BATCH_CONTROLS@@</div>
+        @@BATCH_FORMAT@@
+        <label class="check"><input id="packBatch" type="checkbox" checked>合并为一个 ZIP 下载</label>
+        <p class="hint">仅处理双声道。大批量可分次处理，或取消打包并允许浏览器下载多个文件。</p>
+      </fieldset>
+      <div class="actions">
+        <button class="solid export" id="batchExportBtn" type="button">批量导出</button>
+        <button id="cancelBatch" type="button" hidden>取消</button>
+      </div>
+      <p class="status" id="batchStatus" role="status"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="onlineTitle">
+    <div class="section-head">
+      <h2 id="onlineTitle">在线搜歌 <small>可选</small></h2>
+      <label class="check switch"><input id="online" type="checkbox" autocomplete="off" role="switch">开启联网搜索</label>
+    </div>
+    <p class="hint">搜索会把关键词发给所选服务，载入在线音频会访问文件服务器。对方能看到你的网络地址。工具不会上传本地歌曲、文件名或歌词。</p>
+    <div id="onlinePanel" hidden>
+      <form id="searchForm" class="search" role="search" autocomplete="off">
+        <select id="engine" aria-label="搜索来源" aria-describedby="engineHint">
+          <option value="netease">网易云音乐 · 官网试听</option>
+          <option value="openverse">Openverse · 本页载入</option>
+          <option value="commons">维基共享资源 · 本页载入</option>
+          <option value="custom">自定义音源 · 本页载入</option>
+          <option value="apple">Apple Music · 官网搜索</option>
+        </select>
+        <select id="customMode" aria-label="自定义音源类型" hidden disabled>
+          <option value="direct">单曲直链</option>
+          <option value="list">在线歌单 · JSON / M3U</option>
+          <option value="api">歌曲搜索接口 · JSON</option>
+        </select>
+        <input id="customUrl" type="url" aria-label="音源地址" aria-describedby="engineHint" maxlength="4096" spellcheck="false" autocapitalize="none" autocomplete="off" required hidden disabled>
+        <input type="search" id="searchInput" placeholder="歌名或歌手" aria-label="搜索关键词" maxlength="150" autocomplete="off" required>
+        <button id="searchBtn" type="submit" class="solid">搜索</button>
+      </form>
+      <div class="row" id="searchOptions">
+        <select id="ovScope" aria-label="Openverse 搜索范围" hidden>
+          <option value="long">中长录音</option>
+          <option value="all">不限时长</option>
+          <option value="catalog">全部来源，含站外曲目</option>
+        </select>
+        <button type="button" id="exampleSearch" class="link"></button>
+      </div>
+      <p id="engineHint" class="hint"></p>
+      <details id="customHelp" hidden>
+        <summary>如何接入自己的音乐服务器？</summary>
+        <p>填写你有权使用的 HTTPS 地址。本机可用 http://localhost 或 http://127.0.0.1。请使用允许跨域读取的直链，不要填账号、密码或密钥。工具不发送登录信息，不跟随重定向。</p>
+        <p>JSON 歌单和搜索接口可返回如下数组。歌曲地址可写相对路径，须与歌单或接口同源。也支持一行一个音频地址的 M3U 歌单。</p>
+        <pre>[{"title":"我的歌","artist":"歌手","url":"songs/demo.mp3"}]</pre>
+        <p>歌单支持在本页筛选。搜索接口会收到 q 参数，例如 /search?q=歌名。单个在线音频上限 64 MiB，歌单上限 1 MiB，最多读取前 1,000 条。</p>
+      </details>
+      <input id="filterList" type="search" aria-label="在歌单中筛选" placeholder="在歌单中筛选歌名或歌手，不再联网" autocomplete="off" maxlength="150" hidden>
+      <p id="searchStatus" role="status" class="status"></p>
+      <div id="searchList"></div>
+      <div id="pager" class="row" hidden>
+        <button type="button" id="prevBtn">上一页</button>
+        <span id="pageInfo"></span>
+        <button type="button" id="nextBtn">下一页</button>
+      </div>
+    </div>
+  </section>
+
+  <details class="guide">
+    <summary>为什么没有完全去掉人声？</summary>
+    <p>工具通过左右声道的共同成分估计居中声音，不会识别歌手或单独分离音轨。先选「跟唱 20%」，再试着调低低频保留值。鼓和贝斯变薄时，可以把它调高。</p>
+    <p>如果播放设备把左右声道合并，减弱后的伴奏可能变小或消失。建议使用立体声耳机。WAV 为 16 位 PCM，MP3 为 192 kbps。浏览器解码可能重采样，请保留原文件。</p>
+  </details>
+  <footer>
+    <span>Vocal Reducer · GPL-3.0-only</span>
+    <button class="link" id="licenseBtn" type="button">第三方组件与许可</button>
+  </footer>
+  <dialog id="licenseDialog" aria-labelledby="licenseTitle">
+    <div class="section-head">
+      <h2 id="licenseTitle">组件与许可</h2>
+      <button id="closeLicense" type="button">关闭</button>
+    </div>
+    <p>本工具使用 GNU GPL 第 3 版。MP3 编码采用 Alex Zhukov 的 lamejs 1.2.1（LGPL-3.0），源自 LAME。点击外部链接将访问相应网站。</p>
+    <p><a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener noreferrer">lamejs 源码</a> · <a href="https://lame.sourceforge.net/" target="_blank" rel="noopener noreferrer">LAME</a></p>
+    <details><summary>GPL-3.0</summary><pre>@@GPL@@</pre></details>
+    <details><summary>LGPL-3.0 与 lamejs 声明</summary><pre>@@LGPL@@</pre></details>
+  </dialog>
+</main>
+<script type="text/plain" id="lame-source">@@LAME@@</script>
+<script type="text/plain" id="encoder-source">@@ENCODER@@</script>
+<script>@@APP@@</script>
+</body>
+</html>
