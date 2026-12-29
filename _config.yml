@@ -1,0 +1,14 @@
+# GitHub Pages serves the built, self-contained app at the project root.
+# Keep the unbuilt template, developer files and repository docs off the site.
+exclude:
+  - src/
+  - scripts/
+  - tests/
+  - node_modules/
+  - work/
+  - package.json
+  - package-lock.json
+  - README.md
+  - README.en.md
+  - docs/custom-source.md
+  - docs/preview.png

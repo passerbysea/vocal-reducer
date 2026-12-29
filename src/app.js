@@ -388,6 +388,13 @@ function loadFile(file) {
 }
 
 $('demo').onclick = () => loadTrack('合成立体声示例.wav', () => makeDemo(audioContext()), { demo: true });
+$('offline').hidden = !['https:', 'http:'].includes(location.protocol);
+// Only on initial entry. A later hash change must not replace someone's recording.
+if (location.hash === '#try' && audioSupported) {
+  $('vocal').value = 20;
+  displaySlider($('vocal'));
+  $('demo').click();
+}
 $('drop').onclick = () => $('fileInput').click();
 $('fileInput').onchange = event => {
   const file = event.target.files[0];

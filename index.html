@@ -5,10 +5,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HJHad4MD029qwsh3hAQRz65GVm9zT2BHdmekwBIj1UE='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="在浏览器本地减弱立体声歌曲的居中人声，实时试听、保留低频，单首或批量导出 WAV 与 MP3。">
-  <title>人声减弱器 · Vocal Reducer</title>
-  <link rel="icon" href="data:,">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ptt6fUNvR58Qc4hvRx6lWB2EKRDMv+ihfE0FSH5y8ak='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'">
+  <title>在线去人声与练歌伴奏制作 | 人声减弱器 Vocal Reducer</title>
+  <meta name="description" content="免费开源的在线去人声工具。减弱立体声歌曲中居中的主唱，用「跟唱 20%」练歌，实时对比原声，批量导出 MP3 或 WAV 伴奏。音频在本地处理，可下载离线版。">
+  <meta name="theme-color" content="#5541cb">
+  <link rel="canonical" href="https://passerbysea.github.io/vocal-reducer/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://passerbysea.github.io/vocal-reducer/">
+  <meta property="og:title" content="人声减弱器 · 一键去人声，给练歌留一点原唱">
+  <meta property="og:description" content="拖入一首立体声歌曲，边听边调，再导出练习伴奏。免费开源，音频无需上传。">
+  <meta property="og:image" content="https://passerbysea.github.io/vocal-reducer/docs/share.png">
+  <meta property="og:image:alt" content="人声减弱器，跟唱预设将人声保留滑杆调至 20%">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%235541cb'/%3E%3Cpath d='M9 17v6m5-11v16m6-21v26m6-19v12m5-9v6' stroke='white' stroke-linecap='round' stroke-width='2.7'/%3E%3C/svg%3E">
   <style>/* SPDX-License-Identifier: GPL-3.0-only */
 :root {
   color-scheme: light;
@@ -53,18 +65,28 @@ button.link { padding: 0; min-height: 28px; color: var(--accent); border: 0; bac
 button.link:hover:enabled { text-decoration: underline; background: transparent; }
 a { color: var(--accent); }
 small, .hint, .tip { font-size: 13px; line-height: 1.65; color: var(--muted); font-weight: 400; }
-header, .brand, .section-head, .actions, .row, .transport, .format, .times, footer {
+header, .brand, .header-actions, .section-head, .actions, .row, .transport, .format, .times, footer {
   display: flex; align-items: center; gap: 12px;
 }
 header, .section-head, .times, .between, footer { justify-content: space-between; }
 .brand { gap: 11px; }
+.header-actions { gap: 19px; }
+#offline, #demo {
+  display: inline-flex; gap: 7px; justify-content: center; align-items: center;
+  min-height: 40px; padding: 8px 13px; border-radius: 10px; text-decoration: none;
+  font-size: 13px; font-weight: 620; color: var(--strong);
+}
+#offline { background: white; border: 1px solid var(--line); }
+#demo { background: var(--wash); border: 1px solid #e2defa; }
+#offline:hover, #demo:hover:enabled { background: var(--soft); border-color: #b6acee; }
+#demo:active:enabled, #offline:active { background: #ddd6ff; }
 .mark { width: 39px; height: 39px; color: var(--accent); }
 h1 { font-size: 25px; line-height: 1.4; letter-spacing: -.5px; }
 h2 { font-size: 17px; font-weight: 680; line-height: 1.5; }
 .english { font-size: 15px; margin-top: 5px; font-weight: 500; color: var(--muted); }
 .privacy { font-size: 12px; color: var(--ok); display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
 .privacy::before { content: ""; width: 7px; height: 7px; background: #13a47b; border-radius: 50%; }
-.intro { color: var(--muted); margin: 12px 0 24px; font-size: 15px; }
+.intro { color: var(--muted); margin: 12px 0 24px; font-size: 15px; text-wrap: pretty; }
 section, .guide, dialog {
   background: var(--paper);
   padding: 23px 26px;
@@ -171,13 +193,19 @@ dialog { max-width: min(640px, 94%); margin: auto; color: var(--ink); max-height
 dialog::backdrop { background: #17142655; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 monospace; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 650px) {
+  .english { display: none; }
+}
 @media (max-width: 580px) {
   main { width: calc(100% - 22px); padding-top: 22px; }
   section, .guide, dialog { padding: 17px 15px; border-radius: 14px; margin-bottom: 12px; }
   h1 { font-size: 21px; }
   h2 { font-size: 16px; }
   .mark { width: 33px; height: 33px; }
-  .english { display: none; }
+  header, footer { flex-wrap: wrap; gap: 9px 12px; }
+  .header-actions { gap: 10px; flex-wrap: wrap; }
+  #offline, #demo { min-height: 44px; padding-inline: 10px; gap: 5px; }
+  button:not(.link), .slider input, .switch { min-height: 44px; }
   .intro { font-size: 14px; margin-bottom: 18px; }
   .section-head { gap: 6px; flex-wrap: wrap; }
   .transport { gap: 8px; display: grid; grid-template-columns: 1fr 1fr; }
@@ -196,6 +224,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 monospace;
   .track .meta { flex-basis: 100%; }
   #drop { padding-inline: 8px; }
 }
+@media (max-width: 455px) {
+  header:has(#offline:not([hidden])) { display: grid; grid-template-columns: 1fr auto; row-gap: 2px; }
+  .header-actions:has(#offline:not([hidden])) { display: contents; }
+  #offline { grid-area: 1 / 2 / 3 / 3; }
+  .privacy:has(+ #offline:not([hidden])) { margin-left: 44px; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -212,16 +246,29 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 monospace;
       <h1>人声减弱器</h1>
       <span class="english" lang="en">Vocal Reducer</span>
     </div>
-    <span class="privacy">音频本地处理</span>
+    <div class="header-actions">
+      <span class="privacy">音频本地处理</span>
+      <a id="offline" href="./index.html" download="index.html" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+        </svg>
+        下载离线版
+      </a>
+    </div>
   </header>
-  <p class="intro">减弱立体声歌曲中的居中人声，边听边调，再把练习用的伴奏导出。</p>
+  <p class="intro">减弱立体声歌曲里的居中人声。试试「跟唱 20%」，给自己留一点原唱提示。</p>
 
   <noscript>请在启用 JavaScript 的浏览器中打开本页。</noscript>
   <p class="warn" id="supportWarning" role="alert" hidden></p>
   <section aria-labelledby="singleTitle">
     <div class="section-head">
       <h2 id="singleTitle">单曲处理</h2>
-      <button id="demo" class="link" type="button">试用合成示例</button>
+      <button id="demo" type="button" aria-controls="player">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M2 8v4m4-7v10m4-13v16m4-12v8m4-6v4"/>
+        </svg>
+        试用合成示例
+      </button>
     </div>
     <button id="drop" type="button" aria-describedby="formats">
       <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
@@ -370,6 +417,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 monospace;
   </details>
   <footer>
     <span>Vocal Reducer · GPL-3.0-only</span>
+    <a href="https://github.com/passerbysea/vocal-reducer" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
     <button class="link" id="licenseBtn" type="button">第三方组件与许可</button>
   </footer>
   <dialog id="licenseDialog" aria-labelledby="licenseTitle">
@@ -17492,6 +17540,13 @@ function loadFile(file) {
 }
 
 $('demo').onclick = () => loadTrack('合成立体声示例.wav', () => makeDemo(audioContext()), { demo: true });
+$('offline').hidden = !['https:', 'http:'].includes(location.protocol);
+// Only on initial entry. A later hash change must not replace someone's recording.
+if (location.hash === '#try' && audioSupported) {
+  $('vocal').value = 20;
+  displaySlider($('vocal'));
+  $('demo').click();
+}
 $('drop').onclick = () => $('fileInput').click();
 $('fileInput').onchange = event => {
   const file = event.target.files[0];

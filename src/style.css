@@ -42,18 +42,28 @@ button.link { padding: 0; min-height: 28px; color: var(--accent); border: 0; bac
 button.link:hover:enabled { text-decoration: underline; background: transparent; }
 a { color: var(--accent); }
 small, .hint, .tip { font-size: 13px; line-height: 1.65; color: var(--muted); font-weight: 400; }
-header, .brand, .section-head, .actions, .row, .transport, .format, .times, footer {
+header, .brand, .header-actions, .section-head, .actions, .row, .transport, .format, .times, footer {
   display: flex; align-items: center; gap: 12px;
 }
 header, .section-head, .times, .between, footer { justify-content: space-between; }
 .brand { gap: 11px; }
+.header-actions { gap: 19px; }
+#offline, #demo {
+  display: inline-flex; gap: 7px; justify-content: center; align-items: center;
+  min-height: 40px; padding: 8px 13px; border-radius: 10px; text-decoration: none;
+  font-size: 13px; font-weight: 620; color: var(--strong);
+}
+#offline { background: white; border: 1px solid var(--line); }
+#demo { background: var(--wash); border: 1px solid #e2defa; }
+#offline:hover, #demo:hover:enabled { background: var(--soft); border-color: #b6acee; }
+#demo:active:enabled, #offline:active { background: #ddd6ff; }
 .mark { width: 39px; height: 39px; color: var(--accent); }
 h1 { font-size: 25px; line-height: 1.4; letter-spacing: -.5px; }
 h2 { font-size: 17px; font-weight: 680; line-height: 1.5; }
 .english { font-size: 15px; margin-top: 5px; font-weight: 500; color: var(--muted); }
 .privacy { font-size: 12px; color: var(--ok); display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
 .privacy::before { content: ""; width: 7px; height: 7px; background: #13a47b; border-radius: 50%; }
-.intro { color: var(--muted); margin: 12px 0 24px; font-size: 15px; }
+.intro { color: var(--muted); margin: 12px 0 24px; font-size: 15px; text-wrap: pretty; }
 section, .guide, dialog {
   background: var(--paper);
   padding: 23px 26px;
@@ -160,13 +170,19 @@ dialog { max-width: min(640px, 94%); margin: auto; color: var(--ink); max-height
 dialog::backdrop { background: #17142655; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 monospace; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 650px) {
+  .english { display: none; }
+}
 @media (max-width: 580px) {
   main { width: calc(100% - 22px); padding-top: 22px; }
   section, .guide, dialog { padding: 17px 15px; border-radius: 14px; margin-bottom: 12px; }
   h1 { font-size: 21px; }
   h2 { font-size: 16px; }
   .mark { width: 33px; height: 33px; }
-  .english { display: none; }
+  header, footer { flex-wrap: wrap; gap: 9px 12px; }
+  .header-actions { gap: 10px; flex-wrap: wrap; }
+  #offline, #demo { min-height: 44px; padding-inline: 10px; gap: 5px; }
+  button:not(.link), .slider input, .switch { min-height: 44px; }
   .intro { font-size: 14px; margin-bottom: 18px; }
   .section-head { gap: 6px; flex-wrap: wrap; }
   .transport { gap: 8px; display: grid; grid-template-columns: 1fr 1fr; }
@@ -184,6 +200,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 monospace;
   #trackOrigin span { flex-basis: 100%; }
   .track .meta { flex-basis: 100%; }
   #drop { padding-inline: 8px; }
+}
+@media (max-width: 455px) {
+  header:has(#offline:not([hidden])) { display: grid; grid-template-columns: 1fr auto; row-gap: 2px; }
+  .header-actions:has(#offline:not([hidden])) { display: contents; }
+  #offline { grid-area: 1 / 2 / 3 / 3; }
+  .privacy:has(+ #offline:not([hidden])) { margin-left: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

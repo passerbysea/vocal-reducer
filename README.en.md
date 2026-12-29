@@ -1,17 +1,20 @@
-# Vocal Reducer
+# Vocal Reducer — a browser-based vocal remover for karaoke
 
-[简体中文](README.md)
+**[Open the app](https://passerbysea.github.io/vocal-reducer/)**　[Try a 12-second demo](https://passerbysea.github.io/vocal-reducer/#try)　[Download the offline HTML](https://github.com/passerbysea/vocal-reducer/releases/latest/download/index.html)　[简体中文](README.md)
 
 Reduce center-panned vocals in stereo recordings directly in your browser. The interface is in Simplified Chinese. The complete local tool fits in one HTML file and runs offline without a server, an account or a model download.
 
 ## Try it
 
-1. Download the raw [index.html](index.html) file. Open it in a recent desktop version of Chrome or Edge.
-2. Choose **试用合成示例** for a locally synthesized example. Press **播放** to listen and **对比原声** to compare with the original. The demo uses a centered melody in place of a singer.
-3. Drop a stereo recording and try **跟唱 20%**. The sliders control the remaining center signal, bass cutoff in Hz and output volume. Start at 200 Hz and lower the cutoff if the lead remains too loud.
-4. Select 16-bit PCM WAV or 192 kbps stereo MP3. For several files, use **批量处理** and select **沿用单曲设置** to reuse your settings. Export one uncompressed ZIP or download individual files.
+1. [Open the demo](https://passerbysea.github.io/vocal-reducer/#try). Press **播放** to listen, **对比原声** to compare with the original and **返回调节** to switch back. The example synthesizes a centered melody locally to simulate a singer.
+2. Drop a stereo recording and try **跟唱 20%**. The sliders control the remaining center signal, bass cutoff in Hz and output volume. Start at 200 Hz and lower the cutoff if the lead remains too loud.
+3. Select 16-bit PCM WAV or 192 kbps stereo MP3. For several files, use **批量处理** and select **沿用单曲设置** to reuse your settings. Export one uncompressed ZIP or download individual files.
 
-<img src="docs/preview.png" width="720" alt="Stereo audio preview with karaoke preset, bass cutoff, volume and MP3 export">
+<a href="https://passerbysea.github.io/vocal-reducer/#try"><img src="docs/preview.png" width="720" alt="Try the stereo audio preview with the karaoke preset, bass cutoff, volume and MP3 export"></a>
+
+## Offline use
+
+Choose **下载离线版** in the web app or download `index.html` from the [latest release](https://github.com/passerbysea/vocal-reducer/releases/latest). You can also [download and extract the offline ZIP](https://github.com/passerbysea/vocal-reducer/releases/latest/download/vocal-reducer-offline.zip). Open `index.html` in a recent desktop version of Chrome or Edge.
 
 ## What to expect
 

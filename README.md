@@ -1,19 +1,24 @@
-# Vocal Reducer · 人声减弱器
+# 人声减弱器 Vocal Reducer
 
-把原唱调轻一点，留着旋律跟唱。下载一个 HTML 就能在浏览器里试听、调节和批量导出，无需安装软件、搭服务器或下载模型。
+**[在线去人声](https://passerbysea.github.io/vocal-reducer/)**　[试听 12 秒合成示例](https://passerbysea.github.io/vocal-reducer/#try)　[下载离线版](https://github.com/passerbysea/vocal-reducer/releases/latest/download/index.html)　[English](README.en.md)
 
-[English](README.en.md) · [单文件入口](index.html) · [GPL-3.0](LICENSE)
+关掉原唱就找不到第一拍？用「跟唱 20%」留一点提示，唱熟后再试「最大减弱」。这是一款免费开源的练歌伴奏工具，在浏览器本地减弱立体声歌曲里的居中人声，支持实时对比和批量导出 MP3、WAV。
 
-## 先听效果
+无需注册或上传录音。处理效果取决于混音，和声、混响可能保留，居中的乐器也可能变轻。
 
-1. 打开仓库里的 [index.html](index.html)，点击 **Download raw file** 下载这个文件。用桌面版 Chrome 或 Edge 打开，断网也可用。
-2. 点 **试用合成示例**，再点 **播放**。切换 **对比原声** 和 **返回调节**，听听中间的旋律和两侧伴奏有什么变化。
-3. 拖入自己的立体声音频，点击 **跟唱 20%**。如果原唱仍然明显，把低频保留从 200 Hz 试着降到 100 Hz。鼓和贝斯太轻时，向上调回。
-4. 选择 WAV 或 MP3 并导出。多首文件可以拖在一起，点 **沿用单曲设置**，再打包成一个 ZIP。
+## 先听效果，再放自己的歌
 
-演示音由程序在本机合成，使用居中旋律模拟主唱。它能帮助听出变化，不代表真实歌曲的分离质量。
+1. [打开示例](https://passerbysea.github.io/vocal-reducer/#try)，戴上耳机点 **播放**。切换 **对比原声** 和 **返回调节**，听听中间的旋律和两侧伴奏有什么变化。
+2. 拖入自己的立体声音频，点击 **跟唱 20%**。如果原唱仍然明显，把低频保留从 200 Hz 试着降到 100 Hz。鼓和贝斯太轻时，向上调回。
+3. 选择 WAV 或 MP3 并导出。多首文件可以拖在一起，点 **沿用单曲设置**，再打包成一个 ZIP。
 
-<img src="docs/preview.png" width="720" alt="人声减弱器的单曲预览，跟唱预设保留 20% 的中置声音，低频保留 200 Hz，准备导出 MP3">
+示例在本机生成，用一段居中的合成旋律模拟主唱。20% 是中置声音的保留设置，实际听到的人声音量会因录音而异。
+
+<a href="https://passerbysea.github.io/vocal-reducer/#try"><img src="docs/preview.png" width="720" alt="打开试听示例。人声减弱器的跟唱预设保留 20% 的中置声音，低频保留 200 Hz，准备导出 MP3"></a>
+
+## 离线使用
+
+在网页版点 **下载离线版**，或从[正式版下载页](https://github.com/passerbysea/vocal-reducer/releases/latest)保存 `index.html`。如果浏览器限制下载网页文件，选择 [离线 ZIP 包](https://github.com/passerbysea/vocal-reducer/releases/latest/download/vocal-reducer-offline.zip) 并解压。双击 `index.html`，建议使用桌面版 Chrome 或 Edge，无需安装软件、搭服务器或下载模型。
 
 ## 适合什么录音
 
@@ -84,7 +89,7 @@ npm run check
 - `tests/` 在真实浏览器中导入合成音频、回读导出文件，并检查声道、频率响应、ZIP 校验和、取消操作及联网边界。搜索测试使用本地模拟响应。
 - `npm run check` 验证当前单文件与源码一致。要独立验证仓库原本的产物，可在安装依赖后、重新构建前先运行一次。
 
-使用 GitHub Pages 时，可按[官方说明](https://docs.github.com/zh/pages/getting-started-with-github-pages/creating-a-github-pages-site)选择包含 `index.html` 的分支根目录作为发布源。
+本项目从 `main` 分支根目录发布 GitHub Pages。网页和离线版共用同一份 `index.html`。自行部署时，请在 `src/index.html` 更新规范网址、分享图地址和项目链接，再重新构建。
 
 ## 许可
 
